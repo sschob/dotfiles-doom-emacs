@@ -50,3 +50,5 @@
 ;; (unpin! t)
 ;;
 (package! engrave-faces)
+(package! eglot-ltex-plus
+  :recipe (:host github :repo "emacs-languagetool/eglot-ltex-plus"))
