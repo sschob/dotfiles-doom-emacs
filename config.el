@@ -354,7 +354,6 @@
             )))
   (defvar my/gptel-gwdg-backend gptel-backend
     "GWDG backend used by my GPTEL configuration.")
-
   )
 
 ;; taken from https://github.com/doomemacs/doomemacs/issues/581#issuecomment-434449160
@@ -431,3 +430,15 @@
 
 (map! :leader
       :desc "LTEX+ grammar check" "t L" #'my/ltex-toggle)
+
+;; https://github.com/d12frosted/vulpea
+(use-package! vulpea
+  ;; load on first input after startup instead of blocking startup
+  :defer t :after-call doom-first-input-hook
+  :init
+  ;; Vulpea derives its defaults from `org-directory'. Doom's :lang org
+  ;; module sets it to ~/org/ - override here if your notes live elsewhere,
+  ;; or set `vulpea-db-sync-directories' explicitly.
+  ;; (setq vulpea-db-sync-directories (list "~/notes/"))
+  :config
+  (vulpea-db-autosync-mode +1))
