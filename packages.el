@@ -52,3 +52,7 @@
 (package! engrave-faces)
 (package! eglot-ltex-plus
   :recipe (:host github :repo "emacs-languagetool/eglot-ltex-plus"))
+
+;; https://github.com/d12frosted/vulpea
+(package! vulpea)
+(package! vulpea-ui)
