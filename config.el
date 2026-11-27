@@ -219,7 +219,9 @@
                )))
  ;; Default backend and model
   (setq gptel-model 'qwen3.6-35b-a3b); 'qwen3.8-27b)
-  (setq gptel-backend (gptel-get-backend "GWDG")))
+  (setq gptel-backend (gptel-get-backend "GWDG"))
+  (load! "gptel-proofread")
+  )
 
 (use-package! mcp
   :ensure t
@@ -239,6 +241,9 @@
 (use-package! gptel-agent
   :config (gptel-agent-update))         ;Read files from agents directories
 
+;;
+;;
+;;
 ;; https://github.com/emacs-languagetool/eglot-ltex-plus
 
 (use-package! eglot-ltex-plus
