@@ -231,7 +231,8 @@
                      qwen3.8-27b
                      :description "Qwen 3.8 27b"
                      :capabilities (media tool json url)
-                     :multimodal nil
+                     :multimodal t
+                     :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp" "application/pdf" "application/pptx")
                      )
                     (
                      qwen3.6-35b-a3b
