@@ -67,3 +67,4 @@
   :recipe (:host github :repo "emacs-languagetool/eglot-ltex-plus"))
 
 ;; (package! uv-mode)
+;; (unpin! jupyter)
