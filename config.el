@@ -204,10 +204,43 @@
         "S" #'org-insert-structure-template))
 
 ;;; GPTEL
-
 (with-eval-after-load 'gptel
-  (setq gptel-default-mode 'org-mode)
 
+  (defun my/gptel-select-model (model)
+    "Select MODEL on the GWDG backend."
+    (interactive)
+    (setq gptel-backend my/gptel-gwdg-backend
+          gptel-model model)
+    (message "GPTEL model: %s" model))
+
+  (defvar my/gptel-models
+    '(( "Reasoning (mistral)" . mistral-large-4-1t-a52b)
+      ( "Coding (qwen3-coder)"    . qwen3-coder-next)
+      ( "Science & Math (Qwen 397B)" . qwen3.5-397b-a17b)
+      ( "Fast"      . deepseek-v4.1-flash-1017)
+      ( "Vision"    . gemma-4-31b-it)
+      ( "General (qwen-3.8)"   . qwen3.8-27b)
+      ( "GLM (agents/tools)"       . glm-5.3)
+      ( "DeepSeek"  . deepseek-v4-flash-0731)
+      ( "EuroLLM"   . eurollm-22b-instruct-2512)
+      ( "Llama"     . meta-llama-3.1-8b-instruct))
+    "Convenient GPTEL model presets.")
+
+  (defun my/gptel-pick-model ()
+    "Choose a model from my presets."
+    (interactive)
+    (let* ((choice (completing-read
+                    "GPTEL model: "
+                    (mapcar #'car my/gptel-models)
+                    nil t))
+           (model (cdr (assoc choice my/gptel-models))))
+      (my/gptel-select-model model)))
+
+  (map! :leader
+        :prefix ("o l" . "GPTEL")
+        :desc "Pick model" "M" #'my/gptel-pick-model)
+
+  (setq gptel-default-mode 'org-mode)
   (setq gptel-model 'qwen3.6-35b-a3b)
   (setq gptel-backend
         (gptel-make-openai "gwdg"
@@ -215,61 +248,114 @@
           :endpoint "/v1/chat/completions"
           :stream t
           :key gptel-api-key
-          :models '(
-                    (meta-llama-3.1-8b-instruct
-                     :description
-                     "Meta Llama 3.1 8B Instruct; dez 2023; text only"
-                     )
-                    (openai-gpt-oss-120b
-                     :description
-                     "Open AI open weight model"
-                     )
-                    (mistral-large-3-675b-instruct-2512
-                     :description "Mistral Large 3 675B Instruct 2512; dez 2025; vision"
-                     )
-                    (
-                     qwen3.8-27b
-                     :description "Qwen 3.8 27b"
-                     :capabilities (media tool json url)
-                     :multimodal t
-                     :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp" "application/pdf" "application/pptx")
-                     )
-                    (
-                     qwen3.6-35b-a3b
-                     :description "Qwen 3.6 35B A3B"
-                     :capabilities (media tool json url)
-                     :multimodal t
-                     :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp" "application/pdf" "application/pptx")
-                     )
-                    (qwen3-omni-30b-a3b-instruct
-                     :description "Qwen 3 OMNI: "
-                     :capabilities (media tool json url)
-                     )
-                    (
-                     qwen3-coder-next
-                     :description "Qwen 3 Coder Next: Feb 2026; text, coding"
-                     :capabilities (media tool json url)
-                     )
-                    (apertus-70b-instruct-2509
-                     :description
-                     "Fully open-source, Multilingual; text"
-                     )
-                    (devstral-2-123b-instruct-2512
-                     :description
-                     "agentic LLM for software engineering task"
-                     )
-                    deepseek-r1-distill-llama-70b
-                    (internvl3.5-30b-a3b
-                     :description
-                     "OpenGVLa Vision, lightweight and fast (Aug 2025)")
-                    (qwen3-vl-30b-a3b-instruct
-                     :description
-                     "Qwen 3 VL 30B A3B Instruct; text/image/video"
-                     )
-                    (glm-4.7
-                     :description
-                     "glm-4.7; text; use for coding"
-                     )))))
+          :models
+          '(
+            ;; ============================================================
+            ;; DeepSeek
+            ;; ============================================================
+
+            (deepseek-v4-flash-0731
+             :description "DeepSeek V4 Flash 0731; fast reasoning, coding"
+             :capabilities (tool json))
+
+            (deepseek-v4.1-flash-1017
+             :description "DeepSeek V4.1 Flash 1017; reasoning, coding"
+             :capabilities (tool json media)
+             :multimodal t
+             :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp"))
+
+
+            ;; ============================================================
+            ;; EuroLLM
+            ;; ============================================================
+
+            (eurollm-22b-instruct-2512
+             :description "EuroLLM 22B Instruct 2512; multilingual")
+
+
+            ;; ============================================================
+            ;; Gemma
+            ;; ============================================================
+
+            (gemma-4-31b-it
+             :description "Gemma 4 31B Instruct; vision"
+             :capabilities (media tool json)
+             :multimodal t
+             :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp"))
+
+
+            ;; ============================================================
+            ;; GLM
+            ;; ============================================================
+
+            (glm-5.3
+             :description "GLM 5.3; reasoning, coding, agentic"
+             :capabilities (tool json))
+
+            (glm-5.3-flash
+             :description "GLM 5.3 Flash; fast, coding, agentic"
+             :capabilities (media tool json)
+             :multimodal t
+             :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp"))
+
+
+            ;; ============================================================
+            ;; Meta
+            ;; ============================================================
+
+            (meta-llama-3.1-8b-instruct
+             :description "Meta Llama 3.1 8B Instruct; lightweight")
+
+
+            ;; ============================================================
+            ;; Mistral
+            ;; ============================================================
+
+            (mistral-large-4-1t-a52b
+             :description "Mistral Large 4 1T A52B; reasoning, coding, vision"
+             :capabilities (media tool json)
+             :multimodal t
+             :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp"))
+
+
+            ;; ============================================================
+            ;; Qwen
+            ;; ============================================================
+
+            (qwen3-30b-a3b-instruct-2507
+             :description "Qwen 3 30B A3B Instruct 2507; reasoning"
+             :capabilities (tool json))
+
+            (qwen3-coder-next
+             :description "Qwen 3 Coder Next; software engineering"
+             :capabilities (tool json))
+
+            (qwen3-omni-30b-a3b-instruct
+             :description "Qwen 3 Omni 30B A3B Instruct; multimodal"
+             :capabilities (media tool json)
+             :multimodal t
+             :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp"))
+
+            (qwen3.5-397b-a17b
+             :description "Qwen 3.5 397B A17B; reasoning"
+             :capabilities (tool json))
+
+            (qwen3.6-35b-a3b
+             :description "Qwen 3.6 35B A3B; reasoning, vision"
+             :capabilities (media tool json)
+             :multimodal t
+             :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp"))
+
+            (qwen3.8-27b
+             :description "Qwen 3.8 27B; reasoning, vision"
+             :capabilities (media tool json)
+             :multimodal t
+             :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp"))
+            )))
+  (defvar my/gptel-gwdg-backend gptel-backend
+    "GWDG backend used by my GPTEL configuration.")
+
+  )
 
 ;; taken from https://github.com/doomemacs/doomemacs/issues/581#issuecomment-434449160
 
